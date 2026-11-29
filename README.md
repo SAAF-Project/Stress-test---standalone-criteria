@@ -47,9 +47,9 @@ modify the deterministic verdict**; proposed extra model blockers are not applie
 No provider evaluation was performed in this batch.
 
 The existing optional Streamlit interface (`web` extra, `standalone-check-web`)
-uses the same verdict and scanners. It includes URL-cloning and ZIP-upload flows
+uses the same verdict and scanners. It includes URL-cloning and ZIP-report downloads
 outside ordinary offline CI; host it only in a trusted local environment. This
-batch tests presentation helpers with a UI stub, not browser, clone or upload safety.
+batch tests presentation helpers with a UI stub, not browser or clone safety. There is no ZIP-upload flow.
 
 ## Evidence and exit contract (0.2.0)
 
@@ -113,3 +113,11 @@ is certified. The future runtime harness needs a separate approved design and te
 No repository licence was found. Do not infer MIT or commercial reuse permission.
 Accepted ownership/CODEOWNERS, a private security contact and licensing remain open
 human decisions; this PR does not fill those standards with unapproved claims.
+
+
+The November 29 follow-up prevents a dependency declaration (for example,
+`litellm` in requirements or TOML) from becoming `yes` without a recognised
+client constructor. Dependency evidence remains visible; it cannot establish a
+configurable endpoint. Existing known blockers and real constructor fixtures
+retain their outcomes. The test-only pytest pin is updated to 9.0.3 for
+PYSEC-2026-1845; this does not change the CLI runtime dependency contract.

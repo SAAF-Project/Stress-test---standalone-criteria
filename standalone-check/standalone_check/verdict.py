@@ -77,7 +77,8 @@ def compute_verdict(
     high = [f for f in findings if f.signal.severity == "high"]
     medium = [f for f in findings if f.signal.severity == "medium"]
 
-    endpoint_configurable = not any(
+    has_openai_client = any(f.signal == SIGNAL_OPENAI_CLIENT for f in findings)
+    endpoint_configurable = has_openai_client and not any(
         f.signal in (SIGNAL_ENDPOINT_NOT_CONFIGURABLE, SIGNAL_HARDCODED_ENDPOINT)
         for f in findings
     )
@@ -92,13 +93,12 @@ def compute_verdict(
         endpoint_configurable = False
         assessment_errors.append({"file": "", "reason": "No recognised model client"})
 
-    # Non-OpenAI-compatible SDKs (anthropic, bedrock, google) cannot be pointed
-    # at a local model without code changes — treat as not configurable when
-    # no OpenAI client is also present.
+    # Preserve existing vendor SDK blockers as partial/no evidence. A portability
+    # shim dependency without a recognised constructor is instead unassessed;
+    # its package name cannot demonstrate a configured endpoint.
     _NON_COMPAT = {"anthropic", "bedrock", "google"}
-    has_openai_client = any(f.signal == SIGNAL_OPENAI_CLIENT for f in findings)
-    if client in _NON_COMPAT and not has_openai_client:
-        endpoint_configurable = False
+    if not has_openai_client and client != "unknown" and client not in _NON_COMPAT:
+        assessment_errors.append({"file": "", "reason": "No recognised model client constructor; a dependency is not endpoint evidence"})
 
     evidence = [
         {"file": f.file, "line": f.line, "snippet": f.snippet}

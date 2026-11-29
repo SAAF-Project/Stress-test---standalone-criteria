@@ -221,3 +221,43 @@ def test_directory_walk_error_is_incomplete(tmp_path, monkeypatch):
         return iter(())
     monkeypatch.setattr(files.os, 'walk', broken)
     assert scan(tmp_path).standalone_ready == 'not_assessed'
+
+
+@pytest.mark.parametrize("filename,content", [
+    ("requirements.txt", "litellm==1.0\n"),
+    ("pyproject.toml", '[project]\ndependencies = ["litellm>=1"]\n'),
+    ("pyproject.toml", '[project.optional-dependencies]\nmodel = ["litellm"]\n'),
+    ("pyproject.toml", '[tool.poetry.dependencies]\nlitellm = "*"\n'),
+])
+def test_dependency_only_shim_cannot_establish_client_or_endpoint(tmp_path, filename, content):
+    (tmp_path / 'agent.py').write_text('pass\n')
+    (tmp_path / filename).write_text(content)
+    report = scan(tmp_path)
+    assert report.standalone_ready == 'not_assessed'
+    assert report.model_access['client'] == 'litellm'
+    assert report.model_access['endpoint_configurable'] is False
+    assert report.assessment_errors
+    output = tmp_path / 'reports'
+    assert invoke(tmp_path, output).exit_code == 2
+    published = json.loads((output / f'{tmp_path.name}.json').read_text())
+    assert published['standalone_ready'] == 'not_assessed'
+    assert published['assessment_errors']
+
+
+@pytest.mark.parametrize('package', ['litellm-helper', 'not-litellm', 'openai-helper'])
+def test_similarly_named_dependencies_do_not_prove_a_client(tmp_path, package):
+    (tmp_path / 'agent.py').write_text('pass\n')
+    (tmp_path / 'requirements.txt').write_text(package + '==1.0\n')
+    report = scan(tmp_path)
+    assert report.standalone_ready == 'not_assessed'
+    assert report.model_access['client'] == 'unknown'
+    assert report.model_access['endpoint_configurable'] is False
+
+
+@pytest.mark.parametrize('code,expected', [(PORTABLE, 'yes'),
+    ('from openai import OpenAI\nclient = OpenAI()\n', 'partial'),
+    ('endpoint = "https://api.openai.com/v1"\n', 'no')])
+def test_shim_metadata_preserves_actual_constructor_and_blocker_outcomes(tmp_path, code, expected):
+    (tmp_path / 'agent.py').write_text(code)
+    (tmp_path / 'requirements.txt').write_text('litellm==1.0\n')
+    assert scan(tmp_path).standalone_ready == expected
