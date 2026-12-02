@@ -1,5 +1,7 @@
 # SAAF Standalone-Readiness Checker
 
+## Purpose
+
 A static Python/JavaScript/TypeScript portability scanner in
 [`standalone-check/`](standalone-check). It reads source and selected configuration
 files for model-provider dependencies and writes JSON plus Markdown reports.
@@ -52,6 +54,12 @@ outside ordinary offline CI; host it only in a trusted local environment. This
 batch tests presentation helpers with a UI stub, not browser or clone safety. There is no ZIP-upload flow.
 
 ## Evidence and exit contract (0.2.0)
+
+### Input and output
+
+Pass a local checkout. Use `-p NAME` to select a detected project, and repeat
+it to select several. The CLI writes one `<project>.json` per selected project and a shared
+`summary.md` to `--output-dir` (short form `-o`). The default is `./reports`.
 
 | `standalone_ready` | Meaning within the selected static scope |
 |---|---|
