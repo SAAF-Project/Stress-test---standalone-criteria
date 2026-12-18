@@ -118,7 +118,7 @@ is certified. The future runtime harness needs a separate approved design and te
 - [Offline CI](.github/workflows/offline-ci.yml): pinned actions, read-only permissions,
   Python 3.11/3.12 tests and separately pinned canonical manifest validation.
 
-The [MIT licence](LICENSE) covers Mathijs Schouten’s own contributions. Other authors retain their rights.
+SAAF uses the [MIT licence](LICENSE) for its original work. See [coverage and exceptions](NOTICE.md) for the contributions covered here. Other authors retain their rights.
 Confirm ownership, a private security contact and any additional rights before distribution.
 
 
