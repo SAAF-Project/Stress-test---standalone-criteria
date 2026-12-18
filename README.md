@@ -118,9 +118,8 @@ is certified. The future runtime harness needs a separate approved design and te
 - [Offline CI](.github/workflows/offline-ci.yml): pinned actions, read-only permissions,
   Python 3.11/3.12 tests and separately pinned canonical manifest validation.
 
-No repository licence was found. Do not infer MIT or commercial reuse permission.
-Accepted ownership/CODEOWNERS, a private security contact and licensing remain open
-human decisions; this PR does not fill those standards with unapproved claims.
+The [MIT licence](LICENSE) covers Mathijs Schouten’s own contributions. Other authors retain their rights.
+Confirm ownership, a private security contact and any additional rights before distribution.
 
 
 The November 29 follow-up prevents a dependency declaration (for example,
